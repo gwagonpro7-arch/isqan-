@@ -14,7 +14,7 @@ function render(){
  if(location.hash!=="#market")return;
  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav==="market"));
  const auth=user?'<div class="mkrow"><div><b>'+esc(user.email)+'</b><div class="mkmuted">'+(profile&&profile.account_type==="office"?"مكتب عقاري":"فرد")+(profile&&profile.role==="admin"?" · مدير":"")+'</div></div><button class="mkbtn alt" data-mk="logout">تسجيل الخروج</button></div>':
- '<h2>الدخول أو إنشاء حساب</h2><p class="mkmuted">سجّل كفرد أو مكتب عقاري لنشر إعلانك.</p><form id="mk-auth" class="mkform"><div class="mkfield"><label>البريد الإلكتروني</label><input name="email" type="email" required></div><div class="mkfield"><label>كلمة المرور</label><input name="password" type="password" minlength="6" required></div><div class="mkfield"><label>نوع الحساب</label><select name="account_type"><option value="individual">فرد</option><option value="office">مكتب عقاري</option></select></div><div class="mkfield full"><button class="mkbtn" name="mode" value="login">دخول</button> <button class="mkbtn alt" name="mode" value="signup">إنشاء حساب</button></div></form>';
+ '<h2>الدخول أو إنشاء حساب</h2><p class="mkmuted">سجّل كفرد أو مكتب عقاري لنشر إعلانك.</p><form id="mk-auth" class="mkform"><div class="mkfield"><label>البريد الإلكتروني</label><input name="email" type="email" required></div><div class="mkfield"><label>كلمة المرور</label><input name="password" type="password" minlength="6" required></div><div class="mkfield"><label>نوع الحساب</label><select name="account_type"><option value="individual">فرد</option><option value="office">مكتب عقاري</option></select></div><div class="mkfield full"><button class="mkbtn" name="mode" value="login">دخول</button> <button class="mkbtn alt" name="mode" value="signup">إنشاء حساب</button> <button type="button" class="mkbtn alt" data-mk="google">المتابعة باستخدام Google</button></div></form>';
  let form="";
  if(user){const x=edit||{};form='<section class="mkbox"><h2>'+(edit?"تعديل الإعلان":"أضف إعلاناً عقارياً")+'</h2><form id="mk-listing" class="mkform">'+
  '<div class="mkfield"><label>نوع العقار</label><select name="property_type"><option>أرض</option><option>منزل</option><option>شقة</option><option>مبنى</option><option>محل تجاري</option><option>مزرعة</option></select></div>'+
@@ -70,6 +70,7 @@ document.addEventListener("submit",async e=>{
 });
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-mk]");if(!b)return;const id=b.dataset.id;
+ if(b.dataset.mk==="google"){const r=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname+"#market"}});if(r.error){notice="تعذّر بدء تسجيل Google: "+r.error.message;render();}return;}
  if(b.dataset.mk==="logout"){await supabase.auth.signOut();notice="تم تسجيل الخروج.";await load();}
  if(b.dataset.mk==="refresh")await load();
  if(b.dataset.mk==="cancel"){edit=null;render();}
